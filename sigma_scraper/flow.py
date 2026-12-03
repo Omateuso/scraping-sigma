@@ -6,6 +6,8 @@ import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import requests
+
 from .client import SigmaClient, SigmaError, page_title
 from .mail import buscar as mail_buscar
 
@@ -110,7 +112,10 @@ def pedir_e_baixar(c: SigmaClient, job: Job, relat: str, webs: str, campos: dict
     job.etapa(f"Aguardando {relat} ({nome}) na lista de relatórios")
     for n in range(1, tentativas + 1):
         time.sleep(espera)
-        novos = [i for i in _lista(c) if i["relat"] == relat and (i["relat"], i["datahora"]) not in antes]
+        try:
+            novos = [i for i in _lista(c) if i["relat"] == relat and (i["relat"], i["datahora"]) not in antes]
+        except requests.RequestException:  # SIGMA instável (já tentou de novo): é uma espera, tenta na próxima volta
+            novos = []
         job.detalhe(f"Aguardando {relat} ({nome}) na lista de relatórios, tentativa {n}/{tentativas}")
         if novos:
             break

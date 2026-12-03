@@ -1,6 +1,8 @@
 """Cliente HTTP do SIGMA (headless, sem IE). Uma instância = uma sessão de usuário."""
 import re
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 BASE = "https://sigma.rio.rj.gov.br"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120 Safari/537.36"
@@ -21,6 +23,11 @@ class SigmaClient:
     def __init__(self):
         self.s = requests.Session()
         self.s.headers["User-Agent"] = UA
+        # O SIGMA (F5) recusa conexões novas de vez em quando ("Connection refused"). Tenta de novo (~45 s no total)
+        # SÓ falha de conexão: a requisição ainda não foi enviada, então repetir é seguro até em POST. Erro de leitura não repete.
+        retry = Retry(total=None, connect=5, read=0, status=0, other=0, backoff_factor=1.5, allowed_methods=None)
+        self.s.mount("https://", HTTPAdapter(max_retries=retry))
+        self.s.mount("http://", HTTPAdapter(max_retries=retry))
         self.matricula = self.cpf = ""  # guardados só para o logoff; a senha nunca é guardada
 
     def get(self, tela: str) -> str:

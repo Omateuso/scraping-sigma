@@ -5,6 +5,7 @@ Gera relatórios do SIGMA (Prefeitura do Rio, `sigma.rio.rj.gov.br`) **por HTTP,
 Relatórios: **C100R** (posição de estoque), **C115R** (documentos por período), **C125R** (consumo das UCMs) e **C128R** (material em trânsito). 36 almoxarifados em `almoxarifados.json`.
 
 ## Rodar localmente
+No Windows: dois cliques em **`iniciar.bat`** (instala as dependências na 1ª vez, sobe o servidor e abre o navegador). Ou manualmente:
 ```bash
 pip install -r requirements.txt
 python -m sigma_scraper.app        # http://127.0.0.1:5000  (PORT=5001 para outra porta)
